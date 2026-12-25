@@ -26,11 +26,6 @@ class Settings:
     cache_ttl_s: int
     breaker_threshold: int
     breaker_cooldown_s: float
-    google_oauth_client_id: str | None = None
-    google_oauth_client_secret: str | None = None
-    session_secret: str | None = None
-    public_base_url: str | None = None
-    allowed_email_domains: tuple[str, ...] = ()
     n8n_rank_url: str | None = None
     n8n_intake_url: str | None = None
 
@@ -50,13 +45,6 @@ def get_settings() -> Settings:
         cache_ttl_s=int(os.environ.get("CACHE_TTL_SECONDS", "900")),
         breaker_threshold=int(os.environ.get("BREAKER_THRESHOLD", "3")),
         breaker_cooldown_s=float(os.environ.get("BREAKER_COOLDOWN_SECONDS", "60")),
-        google_oauth_client_id=_get("GOOGLE_OAUTH_CLIENT_ID"),
-        google_oauth_client_secret=_get("GOOGLE_OAUTH_CLIENT_SECRET"),
-        session_secret=_get("SESSION_SECRET"),
-        public_base_url=_get("PUBLIC_BASE_URL"),
-        allowed_email_domains=tuple(
-            d.strip().lower() for d in (_get("ALLOWED_EMAIL_DOMAINS") or "").split(",") if d.strip()
-        ),
         n8n_rank_url=_get("N8N_RANK_WEBHOOK_URL"),
         n8n_intake_url=_get("N8N_INTAKE_WEBHOOK_URL"),
     )

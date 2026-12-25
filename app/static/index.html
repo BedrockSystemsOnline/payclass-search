@@ -11,8 +11,6 @@
   header img { display: block; height: 72px; width: auto; }
   h1 { font-size: 1.25rem; margin: 0.75rem 0 0; }
   .muted { color: #666; font-size: 0.9rem; }
-  .signin-box { margin-top: 0.75rem; padding: 0.75rem 1rem; border: 2px solid #2563eb; border-radius: 8px; color: inherit; font-size: 1rem; }
-  .signin { display: inline-block; padding: 0.5rem 1rem; border-radius: 4px; background: #2563eb; color: #fff; font-weight: 600; text-decoration: none; margin-right: 0.4rem; }
   fieldset { border: 1px solid #8884; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
   legend { padding: 0 0.4rem; font-weight: 600; }
   label { display: block; margin: 0.5rem 0 0.2rem; font-size: 0.9rem; }
@@ -42,7 +40,6 @@
 <body>
 <header>
   <h1>Search Manager</h1>
-  <div id="auth" class="muted" style="margin-top:0.5rem"></div>
 </header>
 
 <fieldset>
@@ -58,7 +55,6 @@
     <div class="sources">
       <label class="source"><input type="checkbox" name="src" value="web_search" checked><span>Web search</span></label>
       <label class="source"><input type="checkbox" name="src" value="news_search"><span>News</span></label>
-      <label class="source"><input type="checkbox" name="src" value="drive_search"><span>Internal folders and files</span></label>
       <label class="source"><input type="checkbox" name="src" value="court_search"><span>Courts</span></label>
       <label class="source"><input type="checkbox" name="src" value="filing_search"><span>SEC filings</span></label>
       <label class="source"><input type="checkbox" name="src" value="economic_search"><span>Economic data</span></label>
@@ -81,7 +77,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const LABELS = { web_search: "Web search", news_search: "News", court_search: "Courts", filing_search: "SEC filings", economic_search: "Economic data", drive_search: "Internal folders and files" };
+const LABELS = { web_search: "Web search", news_search: "News", court_search: "Courts", filing_search: "SEC filings", economic_search: "Economic data" };
 
 $("mode").addEventListener("change", () => {
   const plain = $("mode").value === "plain";
@@ -129,7 +125,6 @@ function mergeGdelt(main, gdelt, onlyKey) {
 }
 
 async function fetchSource(type, query, forms) {
-  if (type === "drive_search") return postDrive(query);
   if (type !== "news_search") return post({ task: taskFor(type, query, forms) });
   const [main, gdelt] = await Promise.all([
     post({ task: taskFor(type, query, forms) }),
@@ -137,40 +132,6 @@ async function fetchSource(type, query, forms) {
   ]);
   return mergeGdelt(main, gdelt);
 }
-
-async function postDrive(query) {
-  const resp = await fetch("/ui/drive", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, limit: 10 }),
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (resp.status === 401) throw new Error("log in to search internal files");
-  if (!resp.ok) throw new Error(data.detail || resp.statusText);
-  return data;
-}
-
-let signedIn = false;
-
-async function loadAuth() {
-  const box = $("auth");
-  const resp = await fetch("/auth/me");
-  signedIn = resp.ok;
-  if (resp.ok) {
-    const me = await resp.json();
-    box.className = "muted";
-    box.innerHTML = "Signed in as " + esc(me.email) + ' &middot; <a href="#" id="logout">Sign out</a>';
-    $("logout").addEventListener("click", async (e) => {
-      e.preventDefault();
-      await fetch("/auth/logout", { method: "POST" });
-      location.reload();
-    });
-  } else {
-    box.className = "signin-box";
-    box.innerHTML = '<a class="signin" href="/auth/google/login">Connect with your email</a>to search the folders and files your account can already access.';
-  }
-}
-loadAuth();
 
 async function post(body) {
   const resp = await fetch("/ui/tasks", {
@@ -274,21 +235,6 @@ $("go").addEventListener("click", async () => {
         gdelt
           .then((g) => rankData(text, mergeGdelt(single, g, key)))
           .then((ranked) => { slot.innerHTML = tileFor(label, ranked); });
-      }
-      if (signedIn && data.search_query) {
-        const slot = document.createElement("div");
-        out.appendChild(slot);
-        const label = LABELS.drive_search;
-        const q = data.search_query;
-        postDrive(q)
-          .then((d) => { slot.innerHTML = tileFor(label, d, true); return rankData(q, d); })
-          .then((ranked) => { slot.innerHTML = tileFor(label, ranked); })
-          .catch((err) => { slot.innerHTML = '<h2>' + esc(label) + '</h2><div class="step error">' + esc(err.message) + "</div>"; });
-      }
-      if (!signedIn) {
-        const slot = document.createElement("div");
-        out.appendChild(slot);
-        slot.innerHTML = tileHtml("Internal folders and files", "sign in required", '<a class="signin" href="/auth/google/login">log in to search internal files</a>');
       }
       status.textContent = "Done.";
       return;

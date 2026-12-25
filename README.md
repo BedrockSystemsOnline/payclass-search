@@ -62,8 +62,6 @@ never hang past their deadline.
 ## Configuration
 
 All settings come from environment variables set in Coolify.
-
-Sign-in settings: `PUBLIC_BASE_URL` (this service's public address, used for the Google callback) and `ALLOWED_EMAIL_DOMAINS` (comma-separated, e.g. `example.com,example.org`). Sign-in refuses any account outside these domains, and stays off until both are set. Nothing is hardcoded in
 compose files or code. See `.env.example`.
 
 Tuning defaults if unset: `DEFAULT_DEADLINE_SECONDS=15`, `MAX_DEADLINE_SECONDS=60`,
