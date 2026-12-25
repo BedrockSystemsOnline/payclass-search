@@ -44,6 +44,10 @@
 
 <fieldset>
   <legend>Request</legend>
+  <div id="queryBox">
+    <label for="query">Search</label>
+    <input id="query" type="text">
+  </div>
   <label for="mode">Mode</label>
   <select id="mode">
     <option value="structured">Pick sources</option>
@@ -59,8 +63,6 @@
       <label class="source"><input type="checkbox" name="src" value="filing_search"><span>SEC filings</span></label>
       <label class="source"><input type="checkbox" name="src" value="economic_search"><span>Economic data</span></label>
     </div>
-    <label for="query">Search</label>
-    <input id="query" type="text">
     <div class="muted" style="margin-top:0.5rem">Filing types (SEC only, optional, comma-separated): <input id="forms" type="text" placeholder="10-K, 8-K" style="width:auto;display:inline-block;margin-left:0.5rem"></div>
   </div>
 
@@ -83,6 +85,7 @@ $("mode").addEventListener("change", () => {
   const plain = $("mode").value === "plain";
   $("plainBox").classList.toggle("hidden", !plain);
   $("structBox").classList.toggle("hidden", plain);
+  $("queryBox").classList.toggle("hidden", plain);
 });
 
 function esc(s) {
