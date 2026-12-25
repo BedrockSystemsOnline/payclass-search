@@ -52,13 +52,13 @@ def test_rejects_wrong_key(client):
 def test_structured_task_returns_ok(client):
     resp = client.post(
         "/v1/tasks",
-        json={"task": {"type": "web_search", "query": "payclass"}},
+        json={"task": {"type": "web_search", "query": "example"}},
         headers={"Authorization": "Bearer test-key"},
     )
     body = resp.json()
     assert resp.status_code == 200
     assert body["status"] == "ok"
-    assert body["results"]["web"]["items"] == [{"title": "hit for payclass"}]
+    assert body["results"]["web"]["items"] == [{"title": "hit for example"}]
 
 
 def test_unknown_task_type_returns_422(client):

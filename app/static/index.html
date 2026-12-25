@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Payclass Search</title>
+<title>Search Manager</title>
 <style>
   :root { color-scheme: light dark; }
   body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
@@ -41,8 +41,7 @@
 </head>
 <body>
 <header>
-  <img src="/static/payclass-logo.jpg" alt="Payclass, Your Capital Partner">
-  <h1>Payclass Search</h1>
+  <h1>Search Manager</h1>
   <div id="auth" class="muted" style="margin-top:0.5rem"></div>
 </header>
 
@@ -168,7 +167,7 @@ async function loadAuth() {
     });
   } else {
     box.className = "signin-box";
-    box.innerHTML = '<a class="signin" href="/auth/google/login">Connect with your Payclass credential</a>to search internal folders and files (Payclass accounts only).';
+    box.innerHTML = '<a class="signin" href="/auth/google/login">Connect with your Google account</a>to search the folders and files your account can already access.';
   }
 }
 loadAuth();

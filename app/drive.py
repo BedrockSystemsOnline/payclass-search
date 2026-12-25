@@ -23,7 +23,6 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
 DRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
 SCOPE = "openid email https://www.googleapis.com/auth/drive.readonly"
-ALLOWED_DOMAIN = "payclassinc.com"
 SESSION_COOKIE = "ps_session"
 STATE_COOKIE = "ps_state"
 
@@ -78,14 +77,16 @@ async def exchange_code(client: httpx.AsyncClient, client_id: str, client_secret
     return resp.json()
 
 
-async def email_for_token(client: httpx.AsyncClient, access_token: str) -> str:
+async def email_for_token(client: httpx.AsyncClient, access_token: str, allowed_domains: tuple[str, ...]) -> str:
     resp = await client.get(USERINFO_URL, headers={"Authorization": f"Bearer {access_token}"}, timeout=15)
     if resp.status_code != 200:
         raise HTTPException(status_code=400, detail="Could not read Google profile")
     info = resp.json()
     email = info.get("email", "")
-    if not info.get("email_verified") or not email.lower().endswith("@" + ALLOWED_DOMAIN):
-        raise HTTPException(status_code=403, detail=f"Sign in with a @{ALLOWED_DOMAIN} account")
+    if not allowed_domains:
+        raise HTTPException(status_code=503, detail="No sign-in domains are configured")
+    if not info.get("email_verified") or not any(email.lower().endswith("@" + d) for d in allowed_domains):
+        raise HTTPException(status_code=403, detail="This account is not allowed to sign in")
     return email
 
 

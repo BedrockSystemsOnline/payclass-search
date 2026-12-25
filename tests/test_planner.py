@@ -3,7 +3,7 @@ from app.planner import COURTLISTENER, SEC_EDGAR, SEARXNG_GENERAL, SEARXNG_NEWS,
 
 
 def test_web_search_maps_to_one_general_step():
-    task = task_adapter.validate_python({"type": "web_search", "query": "payclass"})
+    task = task_adapter.validate_python({"type": "web_search", "query": "example"})
     steps = plan(task)
     assert [s.resource for s in steps] == [SEARXNG_GENERAL]
 

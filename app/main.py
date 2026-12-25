@@ -1,4 +1,4 @@
-"""Payclass Search: one endpoint that takes a task and returns results."""
+"""Search Manager: one endpoint that takes a task and returns results."""
 
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ async def lifespan(app: FastAPI):
     await cache.close()
 
 
-app = FastAPI(title="Payclass Search", lifespan=lifespan)
+app = FastAPI(title="Search Manager", lifespan=lifespan)
 
 
 def check_key(authorization: str | None) -> None:
@@ -112,6 +112,13 @@ def _drive_settings() -> tuple[str, str, str]:
     return cfg.google_oauth_client_id, cfg.google_oauth_client_secret, cfg.session_secret
 
 
+def _callback_uri() -> str:
+    base = get_settings().public_base_url
+    if not base:
+        raise HTTPException(status_code=503, detail="PUBLIC_BASE_URL is not configured")
+    return base.rstrip("/") + "/auth/google/callback"
+
+
 def _session_email(request: Request) -> dict | None:
     cfg = get_settings()
     if not cfg.session_secret:
@@ -123,7 +130,7 @@ def _session_email(request: Request) -> dict | None:
 async def google_login() -> RedirectResponse:
     client_id, _, secret = _drive_settings()
     state = uuid.uuid4().hex
-    redirect_uri = get_settings().public_base_url + "/auth/google/callback"
+    redirect_uri = _callback_uri()
     resp = RedirectResponse(drive.login_url(client_id, redirect_uri, state), status_code=302)
     resp.set_cookie(drive.STATE_COOKIE, drive.sign({"s": state}, secret), max_age=600, httponly=True, secure=True, samesite="lax")
     return resp
@@ -135,13 +142,13 @@ async def google_callback(request: Request, code: str, state: str) -> RedirectRe
     saved = drive.unsign(request.cookies.get(drive.STATE_COOKIE), secret)
     if not saved or saved.get("s") != state:
         raise HTTPException(status_code=400, detail="Sign-in expired. Try again.")
-    redirect_uri = get_settings().public_base_url + "/auth/google/callback"
+    redirect_uri = _callback_uri()
     client = request.app.state.client
     tokens = await drive.exchange_code(client, client_id, client_secret, code, redirect_uri)
     refresh = tokens.get("refresh_token")
     if not refresh:
         raise HTTPException(status_code=400, detail="Google did not return a refresh token. Try again.")
-    email = await drive.email_for_token(client, tokens["access_token"])
+    email = await drive.email_for_token(client, tokens["access_token"], get_settings().allowed_email_domains)
     resp = RedirectResponse("/", status_code=302)
     resp.set_cookie(drive.SESSION_COOKIE, drive.sign({"rt": refresh, "email": email}, secret), httponly=True, secure=True, samesite="lax", max_age=60 * 60 * 24 * 30)
     resp.delete_cookie(drive.STATE_COOKIE)
