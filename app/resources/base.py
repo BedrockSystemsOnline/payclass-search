@@ -29,9 +29,12 @@ class Resource:
         params: dict | None = None,
         headers: dict | None = None,
     ) -> Any:
+        return await self._request_json("GET", url, params=params, headers=headers)
+
+    async def _request_json(self, method: str, url: str, **kwargs: Any) -> Any:
         # Never put the URL or query into error messages: some URLs carry API keys.
         try:
-            resp = await self.client.get(url, params=params, headers=headers, timeout=self.timeout_s)
+            resp = await self.client.request(method, url, timeout=self.timeout_s, **kwargs)
         except httpx.TransportError as exc:
             raise ResourceError(f"{self.name}: network error", retryable=True) from exc
 

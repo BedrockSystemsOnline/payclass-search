@@ -2,28 +2,16 @@
 
 from __future__ import annotations
 
-import httpx
-
-from app.resources.base import Resource
-
-COURTLISTENER_SEARCH = "https://www.courtlistener.com/api/rest/v4/search/"
+from app.resources.n8n_source import N8nSourceResource
 
 
-class CourtListenerResource(Resource):
+class CourtListenerResource(N8nSourceResource):
     name = "courtlistener"
-    timeout_s = 15.0
-
-    def __init__(self, client: httpx.AsyncClient, token: str | None):
-        super().__init__(client)
-        self.token = token
 
     async def search(self, params: dict) -> list[dict]:
-        query = {"q": f'"{params["party_name"]}"', "type": "r"}
-        if params.get("court"):
-            query["court"] = params["court"]
-        headers = {"Authorization": f"Token {self.token}"} if self.token else None
-
-        data = await self._get_json(COURTLISTENER_SEARCH, params=query, headers=headers)
+        data = await self._search_source(
+            {"party_name": params["party_name"], "court": params.get("court")}
+        )
         limit = params.get("limit", 10)
         items = []
         for r in data.get("results", [])[:limit]:

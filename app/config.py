@@ -16,8 +16,6 @@ def _get(name: str) -> str | None:
 class Settings:
     api_key: str | None
     searxng_url: str | None
-    courtlistener_token: str | None
-    sec_user_agent: str | None
     fred_api_key: str | None
     redis_url: str | None
     default_deadline_s: float
@@ -29,14 +27,19 @@ class Settings:
     n8n_rank_url: str | None = None
     n8n_intake_url: str | None = None
 
+    @property
+    def n8n_sources_url(self) -> str | None:
+        """The court and SEC webhook sits beside the intake webhook on the same n8n."""
+        if not self.n8n_intake_url:
+            return None
+        return self.n8n_intake_url.rsplit("/", 1)[0] + "/search-courts-and-sec-filings"
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings(
         api_key=_get("SEARCH_MANAGER_API_KEY"),
         searxng_url=_get("SEARXNG_URL"),
-        courtlistener_token=_get("COURTLISTENER_TOKEN"),
-        sec_user_agent=_get("SEC_USER_AGENT"),
         fred_api_key=_get("FRED_API_KEY"),
         redis_url=_get("REDIS_URL"),
         default_deadline_s=float(os.environ.get("DEFAULT_DEADLINE_SECONDS", "15")),

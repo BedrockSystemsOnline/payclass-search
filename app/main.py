@@ -49,10 +49,13 @@ def build_resources(settings: Settings, client: httpx.AsyncClient) -> dict[str, 
         resources["searxng_news"] = SearxngResource(
             client, settings.searxng_url, "news", "searxng_news"
         )
-    if settings.courtlistener_token:
-        resources["courtlistener"] = CourtListenerResource(client, settings.courtlistener_token)
-    if settings.sec_user_agent:
-        resources["sec_edgar"] = SecEdgarResource(client, settings.sec_user_agent)
+    if settings.n8n_sources_url and settings.api_key:
+        resources["courtlistener"] = CourtListenerResource(
+            client, settings.n8n_sources_url, settings.api_key
+        )
+        resources["sec_edgar"] = SecEdgarResource(
+            client, settings.n8n_sources_url, settings.api_key
+        )
     if settings.fred_api_key:
         resources["fred"] = FredResource(client, settings.fred_api_key)
     return resources

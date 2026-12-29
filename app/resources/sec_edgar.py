@@ -2,30 +2,15 @@
 
 from __future__ import annotations
 
-import httpx
-
-from app.resources.base import Resource
-
-EDGAR_SEARCH = "https://efts.sec.gov/LATEST/search-index"
+from app.resources.n8n_source import N8nSourceResource
 
 
-class SecEdgarResource(Resource):
+class SecEdgarResource(N8nSourceResource):
     name = "sec_edgar"
-    timeout_s = 15.0
-
-    def __init__(self, client: httpx.AsyncClient, user_agent: str):
-        super().__init__(client)
-        self.user_agent = user_agent
 
     async def search(self, params: dict) -> list[dict]:
-        query = {"q": f'"{params["query"]}"'}
-        if params.get("forms"):
-            query["forms"] = ",".join(params["forms"])
-
-        data = await self._get_json(
-            EDGAR_SEARCH,
-            params=query,
-            headers={"User-Agent": self.user_agent},
+        data = await self._search_source(
+            {"query": params["query"], "forms": params.get("forms") or []}
         )
         limit = params.get("limit", 10)
         items = []
