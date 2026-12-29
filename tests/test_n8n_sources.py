@@ -5,6 +5,7 @@ import pytest
 from app.config import Settings
 from app.resources.base import ResourceError
 from app.resources.courtlistener import CourtListenerResource
+from app.resources.fred import FredResource
 from app.resources.sec_edgar import SecEdgarResource
 
 
@@ -52,6 +53,13 @@ def test_filing_search_goes_through_n8n():
     assert items[0]["url"] == "https://www.sec.gov/Archives/edgar/data/123/123/1-2-3-index.htm"
 
 
+def test_economic_search_goes_through_n8n():
+    client = FakeClient(200, {"seriess": [{"id": "GDP", "title": "Gross Domestic Product"}]})
+    items = search(FredResource, client, {"query": "gdp", "limit": 5})
+    assert client.calls[0][2]["json"] == {"source": "fred", "params": {"query": "gdp", "limit": 5}}
+    assert items[0]["url"] == "https://fred.stlouisfed.org/series/GDP"
+
+
 @pytest.mark.parametrize("status,retryable", [(401, False), (429, False), (502, True)])
 def test_source_status_codes_pass_through(status, retryable):
     with pytest.raises(ResourceError) as exc:
@@ -62,5 +70,5 @@ def test_source_status_codes_pass_through(status, retryable):
 def test_sources_webhook_sits_beside_intake():
     base = dict.fromkeys(Settings.__dataclass_fields__)
     settings = Settings(**{**base, "n8n_intake_url": "https://n8n.test/webhook/search-intake"})
-    assert settings.n8n_sources_url == "https://n8n.test/webhook/search-courts-and-sec-filings"
+    assert settings.n8n_sources_url == "https://n8n.test/webhook/search-courts-filings-and-economic-data"
     assert Settings(**base).n8n_sources_url is None

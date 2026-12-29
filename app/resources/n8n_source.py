@@ -1,6 +1,6 @@
 """Base class for sources that n8n searches for this service.
 
-The n8n workflow "Search Courts and SEC Filings" holds the login for each source as
+The n8n workflow "Search Courts, SEC Filings and Economic Data" holds the login for each source as
 an n8n credential. It returns the source's own answer and status code unchanged.
 """
 

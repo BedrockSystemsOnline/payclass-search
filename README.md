@@ -68,11 +68,10 @@ Tuning defaults if unset: `DEFAULT_DEADLINE_SECONDS=15`, `MAX_DEADLINE_SECONDS=6
 `RESOURCE_CONCURRENCY=4`, `CACHE_TTL_SECONDS=900`, `BREAKER_THRESHOLD=3`,
 `BREAKER_COOLDOWN_SECONDS=60`.
 
-A resource loads only when its setting is present: SearXNG needs `SEARXNG_URL` and FRED
-needs `FRED_API_KEY`. Court and SEC searches go through the n8n workflow "Search Courts and
-SEC Filings" (webhook `search-courts-and-sec-filings`), which holds both logins as n8n
-credentials. This service finds that webhook beside `N8N_INTAKE_WEBHOOK_URL`, so it needs
-no extra setting.
+SearXNG loads only when `SEARXNG_URL` is present. Court, SEC and economic data searches go
+through the n8n workflow "Search Courts, SEC Filings and Economic Data" (webhook
+`search-courts-filings-and-economic-data`), which holds all three logins as n8n credentials.
+This service finds that webhook beside `N8N_INTAKE_WEBHOOK_URL`, so it needs no extra setting.
 
 ## Run locally
 

@@ -2,29 +2,16 @@
 
 from __future__ import annotations
 
-import httpx
-
-from app.resources.base import Resource
-
-FRED_SERIES_SEARCH = "https://api.stlouisfed.org/fred/series/search"
+from app.resources.n8n_source import N8nSourceResource
 
 
-class FredResource(Resource):
+class FredResource(N8nSourceResource):
     name = "fred"
-    timeout_s = 10.0
-
-    def __init__(self, client: httpx.AsyncClient, api_key: str):
-        super().__init__(client)
-        self.api_key = api_key
 
     async def search(self, params: dict) -> list[dict]:
-        query = {
-            "search_text": params["query"],
-            "api_key": self.api_key,
-            "file_type": "json",
-            "limit": params.get("limit", 10),
-        }
-        data = await self._get_json(FRED_SERIES_SEARCH, params=query)
+        data = await self._search_source(
+            {"query": params["query"], "limit": params.get("limit", 10)}
+        )
         return [
             {
                 "title": s.get("title"),

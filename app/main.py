@@ -56,8 +56,7 @@ def build_resources(settings: Settings, client: httpx.AsyncClient) -> dict[str, 
         resources["sec_edgar"] = SecEdgarResource(
             client, settings.n8n_sources_url, settings.api_key
         )
-    if settings.fred_api_key:
-        resources["fred"] = FredResource(client, settings.fred_api_key)
+        resources["fred"] = FredResource(client, settings.n8n_sources_url, settings.api_key)
     return resources
 
 
